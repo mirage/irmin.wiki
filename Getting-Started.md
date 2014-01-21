@@ -3,7 +3,7 @@ command-line tool.
 
 ### Using the In-Memory Backend
 
-Let's start by creating a new Irminsule instance, which store its data
+Let's start by creating a new Irminsule instance, which stores its data
 in memory.  To do this, we can use the `irmin` command-line tool,
 which is an easy-way to access the Irminsule libraries and APIs.
 
@@ -34,7 +34,7 @@ $ irmin read a/b
 foo
 ```
 
-This state looks good, so we want to keep track of it if later something bad happen
+This state looks good, so we want to keep track of it if later something bad happens
 to the database.
 
 ```shell
@@ -47,10 +47,10 @@ $ irmin tree
 /a/c..............................................................................."bar"
 ```
 
-Under the hood there are three different kinds of objects that are
+Under the hood there are three different kind of objects that are
 stored in the database.  First the raw objects (or blobs) are the one
 that are directly provided by the user (or the application). That's
-`foo` and `bar` here. There are tree objects, which are similar to
+`foo` and `bar` here. There are tree objects, which are similar to filesystem
 inodes, which are used by Irminsule to keep track of
 directories. Finally, there are commit objects, which are used to keep
 track of the state history (and are useful to snapshot and rollback).
@@ -67,7 +67,8 @@ $ open thestate.png`
 TODO: insert a diagram and explain how to read it
 
 You can also access the daemon state by opening your browser to `http://127.0.0.1:8080`
-directly. It will list the possible operations. For instance, you can read the store
+directly which is a classical JSON CRUD interface.
+It will list the possible operations. For instance, you can read the store
 contents directy:
 
 ```shell
@@ -76,23 +77,24 @@ $ curl http://127.0.0.1:8080/read/a/b
 ```
 
 Now you can switch back to the first terminal (where you started the
-Irminsule daemon). You will see a lot of activities has been going in
-there as it was busy dealing with the requests you have just made. If
+Irminsule daemon). You will see a lot of activity has been going on in
+there as it was busy dealing with the requests you just made. If
 you kill the daemon and restart it again, you will notice that all the
 state is lost. This is expected, as you run the daemon using `-m`
 (i.e. backing the database store in memory). If you want to persist
-it, using a custom binary format (which is optimized for reading and
-writing, not much for space usage), you can simply remove `-m`: every
+it using a custom binary format (which is optimized for reading and
+writing, not much for space usage) you can simply remove `-m` when
+you start the daemon: every
 write operation will be directly flushed to disk and you will be able
 to restart the server seamlessly.
 
 ### The Git Backend
 
-Now the really cool think about Irminsule is that it speak Git
+Now the really cool think about Irminsule is that it speaks Git
 fluently. This means that you can replace `-m` by `-g` and do
 exactly the same thing as in the previous section. But, then, you will
-be able to use the usual Git command-line tool to inspect, modify and
-add new elements to the history.
+be able to use the usual `git` command-line tool to inspect, modify and
+add new elements to the store.
 
 For instance, let's start a new Irminsule instance.
 
