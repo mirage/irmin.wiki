@@ -1,7 +1,5 @@
-## Irminsule Tutorial
-
 This is a brief tutorial to start playing with Irminsule and its
-multiple backends.
+command-line tool.
 
 ### Using the In-Memory Backend
 
