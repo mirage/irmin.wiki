@@ -1,1 +1,1 @@
-Welcome to the irminsule wiki!
+* [Getting Started](https://github.com/samoht/irminsule/wiki/Getting-Started)
