@@ -151,15 +151,15 @@ index 0000000..1910281
 ```
 
 That translation is bidirectional. That means that any change you make
-in the directory will be reflected in the Irminsule world.
+in the repository will be reflected in the Irminsule world.
 
 ```shell
 $ git reset HEAD --hard # Extract the files from the bare Git repo
 $ tree
 .
-âââ [thomas    136]  a
-    âââ [thomas      3]  b
-    âââ [thomas      3]  c
+├── a
+    ├── b
+    └── c
 
 1 directory, 2 files
 $ echo "Hello world" >> a/b
