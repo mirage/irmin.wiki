@@ -64,7 +64,9 @@ $ cat thestate.dot
 $ open thestate.png`
 ```
 
-TODO: insert a diagram and explain how to read it
+![](http://i.imgur.com/1DSrDiH.png" )
+
+TODO: explain how to read diagram
 
 You can also access the daemon state by opening your browser to `http://127.0.0.1:8080`
 directly which is a classical JSON CRUD interface.
