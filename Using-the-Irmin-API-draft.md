@@ -54,13 +54,13 @@ module View = Irmin.View(Store)
 
 The above defines a view of the corresponding store. Note, an instance of the View hasn't been yet initiated.
 
-
+We now init (create) the view.
 ```ocaml
 
 View.create task config >>= 
 
 ```
-We init (create) the view.
+...and update the view.
 
 ```ocaml
  fun v -> View.update (fmt v "update %s/x" i) [ "SomeKey" ] ("Some value") >>= fun () ->
