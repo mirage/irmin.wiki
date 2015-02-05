@@ -11,7 +11,6 @@ tool is availble only if `git` and `cohttp` are also installed
 
 ```shell
 $ mkdir /tmp/irmin-mem && cd /tmp/irmin-mem
-$ touch
 $ irmin init -d -v -s mem # Start a server (-d) in-memory (-s mem) and display some events (-v)
 2015-02-05 11:30:38.119              INFO : daemon: http://localhost:8080
 Server started on port 8080.
@@ -113,7 +112,7 @@ For instance, let's start a new Irmin instance.
 
 ```shell
 $ mkdir /tmp/irmin-git && cd /tmp/irmin-git
-$ irmin init d -v
+$ irmin init -d -v
 2015-02-05 11:48:43.705 unix         INFO : Writing /private/tmp/foo/.git/HEAD)
 2015-02-05 11:48:43.706              INFO : daemon: http://localhost:8080
 Server started on port 8080.
