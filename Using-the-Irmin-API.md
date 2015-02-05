@@ -58,7 +58,7 @@ particularly useful to perform atomic operations on the store:
 
 ## Sync
 
-```
+```ocaml
   Irmin.create store config Irmin_unix.task >>= fun t ->
   let upstream = Irmin.remote_uri "https://github.com/mirage/irmin.git" in
   Irmin.pull_exn (t "Sync with upstream store") upstream `Update >>= fun () ->
