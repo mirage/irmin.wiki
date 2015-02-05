@@ -1,0 +1,65 @@
+This is a draft write-up on using the Irmin API. It is based on
+personal experience/understanding as well as any available
+documentation scattered around the net and this repository. Please
+feel free to edit it and provide your own examples/explanations.
+
+
+## Initilise Irmin git store
+
+```ocaml
+
+open Lwt
+open Irmin_unix
+
+let store = Irmin.basic (module Irmin_git.FS) (module Irmin.Contents.String);;
+```
+
+The above line uses the `Irmin.basic` function to create a Irmin
+store, persisted on disk using the Git format (`Irmin_git.FS`) and
+with store content of type string (`Irmin.Contents.String`).
+
+```ocaml
+let config = Irmin_git.config ~root:"/tmp/irmin/test" ~bare:true ();;
+```
+
+This above love defines the configuration of an Irmin store. It says that
+the Git repository should be stored in "/tmp/irmin/test" and that the
+repository is bare (ie. the filesystem will **not** reflect the contents
+of the store).
+
+We then create the actual store and update it with new key/values.
+
+```ocaml
+Irmin.create store config task >>= fun t ->
+
+  Irmin.update (t "t: Update dir/1") ["dir";"1"] "Hello world!" >>= fun () ->
+  Irmin.update (t "t: Update dir/2") ["dir";"2"] "Hi!"          >>= fun () ->
+
+```
+
+In the above, "t: Update 1.txt" specifies the commit mesaage.
+
+## Views
+
+A view is a in-memory, temporary and efficient representation of a
+subtree of an Irmin store. Views have number of applications. They are
+particularly useful to perform atomic operations on the store:
+
+```ocaml
+  Irmin.create store config task >>= fun t ->
+  Irmin.with_hrw_view (t "Creating a transaction") `Merge (fun v ->
+    Irmin.write v ["dir"; "3"] "Hello" >>= fun () ->
+    Irmin.read v ["dir";"1"] >>= function
+    | Some msg -> Lwt.return_unit
+    | None     -> Irmin.write v ["dir";"2"] "Bye!"
+)
+```
+
+## Sync
+
+```
+  Irmin.create store config task >>= fun t ->
+  let upstream = Irmin.remote_uri "https://github.com/mirage/irmin.git" in
+  Irmin.pull_exn (t "Sync with upstream store") upstream `Update >>= fun () ->
+  Irmin.read_exn (t "get the README") ["README.md"]
+```
