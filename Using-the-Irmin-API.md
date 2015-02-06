@@ -3,6 +3,7 @@ personal experience/understanding as well as any available
 documentation scattered around the net and this repository. Please
 feel free to edit it and provide your own examples/explanations.
 
+* See also: [API documentation](https://mirage.github.io/irmin/index.html)
 
 ## Initilise Irmin git store
 
