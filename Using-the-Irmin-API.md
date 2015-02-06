@@ -5,7 +5,7 @@ feel free to edit it and provide your own examples/explanations.
 
 * See also: [API documentation](https://mirage.github.io/irmin/index.html)
 
-## Initilise Irmin git store
+## Initialise Irmin git store
 
 ```ocaml
 
@@ -44,6 +44,20 @@ A "task" holds information used as metadata in commits (date, author, log messag
 
 In the above, "t: Update 1.txt" specifies the commit message. The string is passed to `Irmin_unix.task` to create the a task, and this is then used to create a `Store.t`.
 Confusingly, the `store` variable is not a `Store.t`, but an `Irmin.basic`.
+
+Alternatively, you can use modules instead. This is equivalent:
+
+```ocaml
+open Lwt
+module Store = Irmin.Basic(Irmin_unix.Irmin_git.FS)(Irmin.Contents.String)
+let config = Irmin_git.config ~root:"db" ~bare:true ()
+let main =
+  Store.create config Irmin_unix.task >>= fun t ->
+  Irmin.update (t "t: Update dir/1") ["dir";"1"] "Hello world!" >>= fun () ->
+  Irmin.update (t "t: Update dir/2") ["dir";"2"] "Hi!"          >>= fun () ->
+```
+
+I'm not sure which style is better.
 
 ## Views
 
