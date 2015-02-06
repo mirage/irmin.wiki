@@ -10,7 +10,9 @@ feel free to edit it and provide your own examples/explanations.
 
 open Lwt
 
-let store = Irmin.basic (module Irmin_unix.Irmin_git.FS) (module Irmin.Contents.String);;
+let store = Irmin.basic
+              (module Irmin_unix.Irmin_git.FS)
+              (module Irmin.Contents.String)
 ```
 
 The above line uses the `Irmin.basic` function to create a Irmin
@@ -18,10 +20,10 @@ store, persisted on disk using the Git format (`Irmin_git.FS`) and
 with store content of type string (`Irmin.Contents.String`).
 
 ```ocaml
-let config = Irmin_git.config ~root:"/tmp/irmin/test" ~bare:true ();;
+let config = Irmin_git.config ~root:"/tmp/irmin/test" ~bare:true ()
 ```
 
-This above love defines the configuration of an Irmin store. It says that
+This above line defines the configuration of an Irmin store. It says that
 the Git repository should be stored in "/tmp/irmin/test" and that the
 repository is bare (ie. the filesystem will **not** reflect the contents
 of the store).
@@ -36,7 +38,11 @@ We then create the actual store and update it with new key/values.
 
 ```
 
-In the above, "t: Update 1.txt" specifies the commit mesaage.
+A "task" holds information used as metadata in commits (date, author, log message, etc).
+`Irmin_unix.task` fills in the date and author automatically for you.
+
+In the above, "t: Update 1.txt" specifies the commit message. The string is passed to `Irmin_unix.task` to create the a task, and this is then used to create a `Store.t`.
+Confusingly, the `store` variable is not a `Store.t`, but an `Irmin.basic`.
 
 ## Views
 
