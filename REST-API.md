@@ -13,8 +13,8 @@ The REST API follows the OCaml [API](http://mirage.github.io/irmin/Irmin.html#ba
 ### Encoding
 
 All the REST calls returns:
-- { "result" : <json> }` if the call is successful.
-- { "error": <json> }` if the call raised a server error.
+- `{ "result" : <json> }` if the call is successful.
+- `{ "error": <json> }` if the call raised a server error.
 
 Every string can be hex-encoded: in that case, they will be represented as follows:
 ```
