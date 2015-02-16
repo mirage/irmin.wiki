@@ -85,3 +85,17 @@ particularly useful to perform atomic operations on the store:
   Irmin.pull_exn (t "Sync with upstream store") upstream `Update >>= fun () ->
   Irmin.read_exn (t "get the README") ["README.md"]
 ```
+
+## Custom merge
+
+Consult the [custom merge example](https://github.com/mirage/irmin/blob/master/examples/custom_merge.ml) in the [examples](https://github.com/mirage/irmin/blob/master/examples/custom_merge.ml) folder.
+
+To suport custom merge we need to implement the Contents signature which includes the merge function, which will Irmin use to merge custom content.
+
+```ocaml
+module type CONTENTS = 
+sig type t
+  val merge: old:t -> t -> t -> t option
+  ...
+end
+```
