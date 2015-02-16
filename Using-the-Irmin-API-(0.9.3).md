@@ -90,18 +90,31 @@ particularly useful to perform atomic operations on the store:
 
 See [custom merge example](https://github.com/mirage/irmin/blob/master/examples/custom_merge.ml) in the [examples](https://github.com/mirage/irmin/blob/master/examples/custom_merge.ml) folder.
 
-To suport custom merge we need to implement the CONTENTS signature which includes the merge function, used by Irmin to merge custom content.
+To support custom merge we need to implement the [CONTENTS signature](http://mirage.github.io/irmin/Irmin.Contents.S.html) which includes the merge function, used by Irmin to merge custom content.
 
 ```ocaml
 module type CONTENTS = 
-sig type t
-  val merge: old:t -> t -> t -> t option
+sig
+  type t
+  val merge: Path.t -> t option Irmin.Merge.t
   ...
 end
 ```
-One possible implementation of merge can be the following, taken from [here](https://ocaml.org/meetings/ocaml/2014/ocaml2014_11.pdf):
+
+`Path.t` is the name of the path which is being merged: this means that the merge function can be parametrised by filename extensions. The [Irmin.Merge.t](http://mirage.github.io/irmin/Irmin.Merge.html#TYPEt) constructor models 3-way merge functions, with lazy computation of the lower common ancestor (`old`):
+
+```
+type 'a promise = unit -> 'a option result Lwt.t 
+type 'a t = old:'a promise -> 'a -> 'a -> 'a result Lwt.t 
+```
+
+An example of mergeable counters is the following:
 
 ```ocaml
+open Irmin.Merge.OP
 type t = int
-let merge ~old x y = old + (x-old) + (y-old)
+let merge _ ~old x y =
+  old () >>| fun old ->
+  let old = match old with None -> 0 | Some o -> o in
+  ok (x + y - old)
 ```
