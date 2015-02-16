@@ -88,9 +88,9 @@ particularly useful to perform atomic operations on the store:
 
 ## Custom merge
 
-Consult the [custom merge example](https://github.com/mirage/irmin/blob/master/examples/custom_merge.ml) in the [examples](https://github.com/mirage/irmin/blob/master/examples/custom_merge.ml) folder.
+See [custom merge example](https://github.com/mirage/irmin/blob/master/examples/custom_merge.ml) in the [examples](https://github.com/mirage/irmin/blob/master/examples/custom_merge.ml) folder.
 
-To suport custom merge we need to implement the Contents signature which includes the merge function, which will Irmin use to merge custom content.
+To suport custom merge we need to implement the CONTENTS signature which includes the merge function, used by Irmin to merge custom content.
 
 ```ocaml
 module type CONTENTS = 
@@ -98,4 +98,10 @@ sig type t
   val merge: old:t -> t -> t -> t option
   ...
 end
+```
+One possible implementation of merge can be the following, taken from [here](https://ocaml.org/meetings/ocaml/2014/ocaml2014_11.pdf):
+
+```ocaml
+type t = int
+let merge ~old x y = old + (x-old) + (y-old)
 ```
