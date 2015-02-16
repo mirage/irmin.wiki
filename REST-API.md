@@ -2,41 +2,119 @@
 
 The REST API follows the OCaml [API](http://mirage.github.io/irmin/Irmin.html#basics)
 
-### Prefix
+### Branches
+
+Every operation using the REST API is relative to a branch. The branch is encoded as a prefix of the URI path:
 
 - `/tree/<tag>/CMD` applies `CMD` to the persistent branch having the tag name <tag>.
 
 - `/tree/<head>/CMD` applies `CMD` to the temporary branch having `<head>` as head.
 
-- No prefix means the `master` tag: ie. `/CMD` is similar to `/tree/master/CMD`
+- The empty prefix relates to the `master` tag: ie. `/CMD` is similar to `/tree/master/CMD`
+
+FIXME: that encoding is subject to change before 1.0, see #146
 
 ### Encoding
 
-All the REST calls returns:
-- `{ "result" : <json> }` if the call is successful.
-- `{ "error": <json> }` if the call raised a server error.
+- All the REST calls returns:
+  - `{ "result" : <json> }` if the call is successful.
+  - `{ "error": <json> }` if the call raised a server error.
 
-Every string can be hex-encoded: in that case, they will be represented as follows:
-```
-{ "hex": <hex-string> }
-```
+- Every string can be hex-encoded: in that case, they will be represented as follows:
+  ```
+  { "hex": <hex-string> }
+  ```
 
-### Basics
+- `<path>` is a `/`-separated list of steps.
+- `<value>` is the JSON representation of the given contents.
 
-`<path>` is a `/`-separated list of steps.
+### API
+
+#### Read
+
+Read a file.
 
 ```
 /read/<path>
-/mem/<path>
-/update/<path>
-/remove/<path>
-/list
-/remove-rec/<path>
-/watch/<path>
-/iter
+
+-> { "result": <value> }
 ```
 
-`watch` and `iter` returns a stream of objects, so they will keep the connection open. Clients are expected to process the output as soon as it is available.
+#### Mem
+
+Check if a file exists.
+
+```
+/mem/<path>
+
+-> { "result": [true] }
+-> { "result": [false] }
+```
+
+#### List
+
+List sub-files and directories.
+
+```
+/list/<path>
+
+-> { "result": [ <path-1>, ..., <path-n> ] }
+```
+
+#### Update
+
+Update a file.
+
+```
+/update/<path>
+body: <value>
+
+-> { "result": [null] }
+```
+
+#### Remove
+
+Remove a file.
+
+```
+/remove/<path>
+
+-> { "result": [null] }
+```
+
+#### Remove-rec
+
+Remove a directory.
+
+```
+/remove-rec/<path>
+
+-> { "result": [null] }
+```
+
+#### Watch
+
+Watch path changes.
+
+```
+/watch/<path>
+
+-> { "result": [ <value-1>, ..., <value-n> ] }
+```
+
+The result is a stream of values that the client is expected to handle incrementally. The server will try to keep the connection open.
+
+#### Iter
+
+Iter over all paths.
+
+```
+/iter
+
+-> { "result": [ <path-1>, ..., <path-n> ] }
+```
+
+The result is a stream of paths that the client is expected to handle incrementally. The server will try to keep the connection open.
 
 ### Tags
 
