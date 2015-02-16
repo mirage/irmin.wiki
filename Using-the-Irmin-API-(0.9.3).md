@@ -113,8 +113,9 @@ An example of mergeable counters is the following:
 ```ocaml
 open Irmin.Merge.OP
 type t = int
+let get = function None -> 0 | Some i -> i
 let merge _ ~old x y =
   old () >>| fun old ->
-  let old = match old with None -> 0 | Some o -> o in
-  ok (x + y - old)
+  let old = match old with None -> 0 | Some o -> get o in
+  ok (Some (get x + get y - old))
 ```
