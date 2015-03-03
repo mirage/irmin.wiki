@@ -31,7 +31,7 @@ You can then inspect the store contents:
 $ irmin tree -s http --uri http://127.0.0.1:8080
 /a/b..............................................................................."foo"
 /a/c..............................................................................."bar"
-$ irmin read a/b
+$ irmin read a/b -s http --uri http://127.0.0.1:8080
 foo
 ```
 
