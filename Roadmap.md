@@ -10,7 +10,7 @@ This pages documents what needs to be done before the release.
 
 ### Scalability
 
-- Improve consistency and performance of the watch API (https://github.com/mirage/irmin/issues/124)
+- Improve consistency and performance of the watch API [#124](https://github.com/mirage/irmin/issues/124)
 - Implement a simple GC [#71](https://github.com/mirage/irmin/issues/71)
 
 ### Security
