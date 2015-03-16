@@ -1,23 +1,23 @@
-This is a draft write-up on using the Irmin API. It is based on
-personal experience/understanding as well as any available
-documentation scattered around the net and this repository. Please
+## API Version: 0.9
+
+This is a draft write-up on using the Irmin API. Please
 feel free to edit it and provide your own examples/explanations.
 
 * See also: [API documentation](https://mirage.github.io/irmin/index.html)
 
-## Initialise Irmin git store
+### Initialise Irmin git store
 
 ```ocaml
 
 open Lwt
 
-let store = Irmin.basic
+let basic = Irmin.basic
               (module Irmin_unix.Irmin_git.FS)
               (module Irmin.Contents.String)
 ```
 
 The above line uses the `Irmin.basic` function to create a Irmin
-store, persisted on disk using the Git format (`Irmin_git.FS`) and
+basic store, persisted on disk using the Git format (`Irmin_git.FS`) and
 with store content of type string (`Irmin.Contents.String`).
 
 ```ocaml
@@ -32,18 +32,20 @@ of the store).
 We then create the actual store and update it with new key/values.
 
 ```ocaml
-  Irmin.create store config Irmin_unix.task >>= fun t ->
+  Irmin.create basic config Irmin_unix.task >>= fun t ->
 
   Irmin.update (t "t: Update dir/1") ["dir";"1"] "Hello world!" >>= fun () ->
   Irmin.update (t "t: Update dir/2") ["dir";"2"] "Hi!"          >>= fun () ->
 
 ```
 
-A "task" holds information used as metadata in commits (date, author, log message, etc).
-`Irmin_unix.task` fills in the date and author automatically for you.
+A "task" holds information used as metadata in commits (date, author,
+log message, etc).  `Irmin_unix.task` fills in the date and author
+automatically for you.
 
-In the above, "t: Update 1.txt" specifies the commit message. The string is passed to `Irmin_unix.task` to create the a task, and this is then used to create a `Store.t`.
-Confusingly, the `store` variable is not a `Store.t`, but an `Irmin.basic`.
+In the above, "t: Update 1.txt" specifies the commit message. The
+string is passed to `Irmin_unix.task` to create the a task, and this
+is then used to create a `Store.t`.
 
 Alternatively, you can use modules instead. This is equivalent:
 
@@ -57,9 +59,12 @@ let main =
   Irmin.update (t "t: Update dir/2") ["dir";"2"] "Hi!"          >>= fun () ->
 ```
 
-I'm not sure which style is better.
+The module API is useful when you want to work on abstract representation of
+an Irmin store -- for instance when writing a functor parametrized by
+`Irmin.BASIC` -- or when you want to use more complex path and commit types.
+The `Irmin.*` basic functions are usually good enough for most of the projects.
 
-## Views
+### Views
 
 A view is a in-memory, temporary and efficient representation of a
 subtree of an Irmin store. Views have number of applications. They are
@@ -77,7 +82,7 @@ particularly useful to perform atomic operations on the store:
   | `Ok () -> return ()
 ```
 
-## Sync
+### Sync
 
 ```ocaml
   Irmin.create store config Irmin_unix.task >>= fun t ->
@@ -86,14 +91,20 @@ particularly useful to perform atomic operations on the store:
   Irmin.read_exn (t "get the README") ["README.md"]
 ```
 
-## Custom merge
+### Custom merge
 
-See [custom merge example](https://github.com/mirage/irmin/blob/master/examples/custom_merge.ml) in the [examples](https://github.com/mirage/irmin/blob/master/examples/custom_merge.ml) folder.
+See [custom merge
+example](https://github.com/mirage/irmin/blob/master/examples/custom_merge.ml)
+in the
+[examples](https://github.com/mirage/irmin/blob/master/examples/custom_merge.ml)
+folder.
 
-To support custom merge we need to implement the [CONTENTS signature](http://mirage.github.io/irmin/Irmin.Contents.S.html) which includes the merge function, used by Irmin to merge custom content.
+To support custom merge we need to implement the [CONTENTS
+signature](http://mirage.github.io/irmin/Irmin.Contents.S.html) which
+includes the merge function, used by Irmin to merge custom content.
 
 ```ocaml
-module type CONTENTS = 
+module type CONTENTS =
 sig
   type t
   val merge: Path.t -> t option Irmin.Merge.t
@@ -101,11 +112,16 @@ sig
 end
 ```
 
-`Path.t` is the name of the path which is being merged: this means that the merge function can be parametrised by filename extensions. The [Irmin.Merge.t](http://mirage.github.io/irmin/Irmin.Merge.html#TYPEt) constructor models 3-way merge functions, with lazy computation of the lower common ancestor (`old`):
+`Path.t` is the name of the path which is being merged: this means
+that the merge function can be parametrised by filename
+extensions. The
+[Irmin.Merge.t](http://mirage.github.io/irmin/Irmin.Merge.html#TYPEt)
+constructor models 3-way merge functions, with lazy computation of the
+lower common ancestor (`old`):
 
 ```
-type 'a promise = unit -> 'a option result Lwt.t 
-type 'a t = old:'a promise -> 'a -> 'a -> 'a result Lwt.t 
+type 'a promise = unit -> 'a option result Lwt.t
+type 'a t = old:'a promise -> 'a -> 'a -> 'a result Lwt.t
 ```
 
 An example of mergeable counters is the following:
