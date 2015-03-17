@@ -82,6 +82,39 @@ particularly useful to perform atomic operations on the store:
   | `Ok () -> return ()
 ```
 
+#### Interacting with Views
+
+**Disclaimer:** I am not sure my interpretation is correct. Pending @samoht approval :)
+
+**View.list** *view* *root path?* - returns a list of keys.
+```ocaml
+View.list v [] >>= fun t2s ->
+  let t2s = List.map (function
+      | [i] -> int_of_string i
+      | _   -> assert false
+    ) t2s 
+```
+The above code is an example of how *View.list* can be used. It retrieves the keys associated with the path ([]) and then applies them to a map function that converts them to a list of ints.
+
+**View.update** *view* *path* *value*
+```ocaml
+  View.empty () >>= fun v ->
+  Lwt_list.iteri_s (fun i t2 ->
+      let i = string_of_int i in
+      View.update v [i;"x"] t2.x >>= fun () ->
+      View.update v [i;"y"] (string_of_int t2.y);
+    ) t >>= fun () ->
+  return v
+```
+
+
+**View.read_exn** *view* *path* -- reads the value stored at the path
+```ocaml
+View.read_exn v [i;"x"] >>= 
+  fun x ->  
+    ... 
+
+```
 ### Sync
 
 ```ocaml
