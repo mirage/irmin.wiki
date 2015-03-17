@@ -115,6 +115,10 @@ View.read_exn v [i;"x"] >>=
     ... 
 
 ```
+
+**View.rebase_exn**
+
+**View.merge_path_exn**
 ### Sync
 
 ```ocaml
