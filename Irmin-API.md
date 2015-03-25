@@ -96,7 +96,38 @@ View.list v [] >>= fun t2s ->
 ```
 The above code is an example of how *View.list* can be used. It retrieves the keys associated with the path ([]) and then applies them to a map function that converts them to a list of ints.
 
+Very important notes, as discussed in #173: ```View.list``` returns a list of sub-paths associated with the key.
+
+For example:
+
+If your data structure
+
+```
+ ----  KEY---        -Value-
+Node2/AM/tuples/1 ---> tuple
+Node2/AM/tuples/2 ---> tuple
+Node2/AM/tuples/3 ---> tuple
+```
+```ocaml
+ View.list v ["Node2"; "AM"; "tuples"] >>=
+            fun key_list ->
+```
+
+```key_list``` will contain:
+
+```
+[ [ "Node2"; "AM/tuples"; "1" ];
+  [ "Node2"; "AM/tuples"; "2" ];
+  [ "Node2"; "AM/tuples"; "3" ]; ]
+
+```
+So in order to retrieve the last element of the list instead of assuming these contains only one element one can use  ```snd (Irmin.Path.String_list.decons k)
+```
+
+**Irmin.Path.String_list.decons k** returns a pair (head, path) 
+
 **View.update** *view* *path* *value*
+
 ```ocaml
   View.empty () >>= fun v ->
   Lwt_list.iteri_s (fun i t2 ->
