@@ -121,7 +121,7 @@ Node2/AM/tuples/3 ---> tuple
   [ "Node2"; "AM/tuples"; "3" ]; ]
 
 ```
-So in order to retrieve the last element of the list instead of assuming these contains only one element one can use  ```snd (Irmin.Path.String_list.decons k)
+So in order to retrieve the last element of the list instead of assuming these contains only one element one can use  ```snd (Irmin.Path.String_list.decons k)```
 ```
 
 **Irmin.Path.String_list.decons k** returns a pair (head, path) 
