@@ -2,14 +2,19 @@
 
 ### Prepare the demo
 
+From the top-level directory of the Irmin source code:
+
 ```
 $ opam install -t irmin          # install the deps
-$ ./configure --enable-examples  # compile the tests
+$ ./configure --enable-examples  # enable the tests
+$ make                           # compile the tests
 
 # start the http server in the background
 $ ./main.native init -d --root=/tmp/irmin/test &
 $ open http://127.0.0.1:8080/graph
 ```
+
+(note that the display will initially be empty)
 
 Run the demo commands and look at their effect on the store by looking
 at your browser. The displayed graph shows the graph of commits (in
