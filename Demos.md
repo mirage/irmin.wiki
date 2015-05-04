@@ -44,7 +44,7 @@ The command tries to merge 2 log files by:
 ### Deployment
 
 This demo show an example of a the contents of the filesystem of a VM used in a
-staged deployment. For this demo, use `graph&full=1` to watch the full graph in
+staged deployment. For this demo, use `graph?full=1` to watch the full graph in
 your browser.
 
 ```
