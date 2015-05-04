@@ -86,7 +86,7 @@ revert to a valid point in time.
 ### Sync
 
 This demo clones [ocaml-git](https://github.com/mirage/ocaml-git) locally and
-show the contents of `REAMDE.md`.
+show the contents of `README.md`.
 
 ```
 $ ./sync.native
