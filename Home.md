@@ -2,3 +2,4 @@
 * [Getting Started](https://github.com/samoht/irminsule/wiki/Getting-Started)
 * [Irmin API](https://github.com/samoht/irminsule/wiki/Irmin-API)
 * [Demos](Demos)
+* [Links / Further reading](https://github.com/samoht/irminsule/wiki/Links)
