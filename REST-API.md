@@ -6,7 +6,7 @@ The REST API follows the OCaml [API](http://mirage.github.io/irmin/Irmin.html#ba
 
 Every operation using the REST API is relative to a branch. The branch is encoded as a prefix of the URI path:
 
-- `/tree/<tag>/CMD` applies `CMD` to the persistent branch having the tag name <tag>.
+- `/tree/<tag>/CMD` applies `CMD` to the persistent branch having the tag name `<tag>`.
 
 - `/tree/<head>/CMD` applies `CMD` to the temporary branch having `<head>` as head.
 
