@@ -12,7 +12,7 @@ Every operation using the REST API is relative to a branch. The branch is encode
 
 - The empty prefix relates to the `master` tag: ie. `/CMD` is similar to `/tree/master/CMD`
 
-FIXME: that encoding is subject to change before 1.0, see #146
+FIXME: that encoding is subject to change before 1.0, see [#146](https://github.com/mirage/irmin/issues/146)
 
 ### Encoding
 
