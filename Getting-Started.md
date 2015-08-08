@@ -101,10 +101,10 @@ data across daemon reboots, read the next section.
 
 ### The Git Backend
 
-Now the really cool think about Irmin is that it speaks Git
+The really cool thing about Irmin is that it speaks Git
 fluently. This means that you can remove `-s mem` (or replacing it by
 `-s git`, which is the default store type) and do exactly the same
-thing as in the previous section. But, then, you will be able to use
+thing as in the previous section. Then you will be able to use
 the usual `git` command-line tool to inspect, modify and add new
 elements to the store.
 
@@ -118,7 +118,7 @@ $ irmin init -d -v
 Server started on port 8080.
 ```
 
-You can the add some data in a new terminal:
+You can then add some data in a new terminal:
 
 ```shell
 $ cat .irminconfig
