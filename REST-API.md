@@ -16,17 +16,20 @@ FIXME: that encoding is subject to change before 1.0, see [#146](https://github.
 
 ### Encoding
 
-- All the REST calls returns:
+- All the REST calls return:
+  - `{ "version": <value>}` the Irmin version
   - `{ "result" : <json> }` if the call is successful.
   - `{ "error": <json> }` if the call raised a server error.
+
+- Results from calls that stream data start with the token `¡start!`.
 
 - Every string can be hex-encoded: in that case, they will be represented as follows:
   ```
   { "hex": <hex-string> }
   ```
 
-- `<path>` is a `/`-separated list of steps.
-- `<value>` is the JSON representation of the given contents.
+- `<path>` is a `/`-separated list of steps
+- `<value>` is the JSON representation of the given contents. Paths are represented as lists of strings.
 
 ### API
 
@@ -111,7 +114,11 @@ Iter over all paths.
 ```
 /iter
 
--> { "result": [ <path-1>, ..., <path-n> ] }
+-> 
+{ "result": [ <path-1>] },
+{ "result": [ <path-2>] },
+...
+{ "result": [ <path-n>] }
 ```
 
 The result is a stream of paths that the client is expected to handle incrementally. The server will try to keep the connection open.
