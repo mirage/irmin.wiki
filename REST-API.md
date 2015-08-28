@@ -21,7 +21,7 @@ FIXME: that encoding is subject to change before 1.0, see [#146](https://github.
   - `{ "result" : <json> }` if the call is successful.
   - `{ "error": <json> }` if the call raised a server error.
 
-- Results from calls that stream data start with the token `¡start!`.
+- Results from calls that stream data start with { "stream" : "start" }, followed by { "version" .. } and a stream of { "result" ... } objects. The stream ends with { "stream" : "end" }.
 
 - Every string can be hex-encoded: in that case, they will be represented as follows:
   ```
