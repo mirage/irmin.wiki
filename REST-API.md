@@ -31,6 +31,15 @@ FIXME: that encoding is subject to change before 1.0, see [#146](https://github.
 - `<path>` is a `/`-separated list of steps
 - `<value>` is the JSON representation of the given contents. Paths are represented as lists of strings.
 
+- Tasks can be submitted with every request. The format is { "task" : { "date" : .., "uid" : .., "messages" }
+- To POST data in JSON (e.g. in a call to update) the format is { { "task" : ...}, { "params" : string/hex } } 
+
+#### MIME types
+POST requests with MIME type "application/octet-stream" will get a reply in binary format. To get a JSON reply use "application/json".
+
+#### Binary format
+(not yet documented)
+
 ### API
 
 #### Read
@@ -66,13 +75,13 @@ List sub-files and directories.
 
 #### Update
 
-Update a file.
+Update a file. JSON POST format: { {"task" ... }, {"params" : string/hex data } }
 
 ```
 /update/<path>
 body: <value>
 
--> { "result": [null] }
+-> { "result": sha1 }
 ```
 
 #### Remove
