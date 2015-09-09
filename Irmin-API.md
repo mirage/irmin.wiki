@@ -11,12 +11,10 @@ feel free to edit it and provide your own examples/explanations.
 
 open Lwt
 
-let basic = Irmin.basic
-              (module Irmin_unix.Irmin_git.FS)
-              (module Irmin.Contents.String)
+moddule Store = Irmin.Basic (Irmin_unix.Irmin_git.FS) (Irmin.Contents.String)
 ```
 
-The above line uses the `Irmin.basic` function to create a Irmin
+The above line uses the `Irmin.Basic` functor to create a Irmin
 basic store, persisted on disk using the Git format (`Irmin_git.FS`) and
 with store content of type string (`Irmin.Contents.String`).
 
@@ -32,10 +30,9 @@ of the store).
 We then create the actual store and update it with new key/values.
 
 ```ocaml
-  Irmin.create basic config Irmin_unix.task >>= fun t ->
-
-  Irmin.update (t "t: Update dir/1") ["dir";"1"] "Hello world!" >>= fun () ->
-  Irmin.update (t "t: Update dir/2") ["dir";"2"] "Hi!"          >>= fun () ->
+  Store.create config Irmin_unix.task >>= fun t ->
+  Store.update (t "t: Update dir/1") ["dir";"1"] "Hello world!" >>= fun () ->
+  Store.update (t "t: Update dir/2") ["dir";"2"] "Hi!"          >>= fun () ->
 
 ```
 
@@ -47,23 +44,6 @@ In the above, "t: Update 1.txt" specifies the commit message. The
 string is passed to `Irmin_unix.task` to create the a task, and this
 is then used to create a `Store.t`.
 
-Alternatively, you can use modules instead. This is equivalent:
-
-```ocaml
-open Lwt
-module Store = Irmin.Basic(Irmin_unix.Irmin_git.FS)(Irmin.Contents.String)
-let config = Irmin_git.config ~root:"db" ~bare:true ()
-let main =
-  Store.create config Irmin_unix.task >>= fun t ->
-  Irmin.update (t "t: Update dir/1") ["dir";"1"] "Hello world!" >>= fun () ->
-  Irmin.update (t "t: Update dir/2") ["dir";"2"] "Hi!"          >>= fun () ->
-```
-
-The module API is useful when you want to work on abstract representation of
-an Irmin store -- for instance when writing a functor parametrized by
-`Irmin.BASIC` -- or when you want to use more complex path and commit types.
-The `Irmin.*` basic functions are usually good enough for most of the projects.
-
 ### Views
 
 A view is a in-memory, temporary and efficient representation of a
@@ -71,32 +51,37 @@ subtree of an Irmin store. Views have number of applications. They are
 particularly useful to perform atomic operations on the store:
 
 ```ocaml
-  Irmin.create store config Irmin_unix.task >>= fun t ->
-  Irmin.with_hrw_view (t "Creating a transaction") `Merge (fun v ->
-    Irmin.update v ["dir"; "3"] "Hello" >>= fun () ->
-    Irmin.read v ["dir";"1"] >>= function
+module View = Irmin.View(Store)
+
+let () =
+  Store.create config Irmin_unix.task >>= fun t ->
+  Irmin.with_hrw_view (module View) (t "Creating a transaction") ~path:[] `Merge
+  (fun v ->
+    View.update v ["dir"; "3"] "Hello" >>= fun () ->
+    View.read v ["dir";"1"] >>= function
     | Some _ -> return () (* Already set *)
-    | None     -> Irmin.update v ["dir";"2"] "Bye!"
+    | None     -> View.update v ["dir";"2"] "Bye!"
   ) >>= function
   | `Conflict msg -> failwith msg
   | `Ok () -> return ()
 ```
 
-#### Interacting with Views
+#### Listing sub-paths
 
-**Disclaimer:** I am not sure my interpretation is correct. Pending @samoht approval :)
-
-**View.list** *view* *root path?* - returns a list of keys.
 ```ocaml
-View.list v [] >>= fun t2s ->
+View.list v path >>= fun t2s ->
   let t2s = List.map (function
       | [i] -> int_of_string i
       | _   -> assert false
-    ) t2s 
+    ) t2s
 ```
-The above code is an example of how *View.list* can be used. It retrieves the keys associated with the path ([]) and then applies them to a map function that converts them to a list of ints.
 
-Very important notes, as discussed in #173: ```View.list``` returns a list of sub-paths associated with the key.
+The above code is an example of how *View.list* can be used. It
+retrieves the keys associated with the path ([]) and then applies them
+to a map function that converts them to a list of ints.
+
+Very important notes, as discussed in #173: ```View.list``` returns a
+list of sub-paths associated with the key.
 
 For example:
 
@@ -108,9 +93,9 @@ Node2/AM/tuples/1 ---> tuple
 Node2/AM/tuples/2 ---> tuple
 Node2/AM/tuples/3 ---> tuple
 ```
+
 ```ocaml
- View.list v ["Node2"; "AM"; "tuples"] >>=
-            fun key_list ->
+ View.list v ["Node2"; "AM"; "tuples"] >>= fun key_list ->
 ```
 
 ```key_list``` will contain:
@@ -121,12 +106,17 @@ Node2/AM/tuples/3 ---> tuple
   [ "Node2"; "AM/tuples"; "3" ]; ]
 
 ```
-So in order to retrieve the last element of the list instead of assuming these contains only one element one can use  ```snd (Irmin.Path.String_list.decons k)```
+
+So in order to retrieve the last element of the list instead of
+assuming these contains only one element one can use:
+
+```ocaml
+snd (Irmin.Path.String_list.decons k)
 ```
 
-**Irmin.Path.String_list.decons k** returns a pair (head, path) 
+**Irmin.Path.String_list.decons k** returns a pair (head, path)
 
-**View.update** *view* *path* *value*
+#### Updating contents
 
 ```ocaml
   View.empty () >>= fun v ->
@@ -139,24 +129,19 @@ So in order to retrieve the last element of the list instead of assuming these c
 ```
 
 
-**View.read_exn** *view* *path* -- reads the value stored at the path
-```ocaml
-View.read_exn v [i;"x"] >>= 
-  fun x ->  
-    ... 
+#### Reading contents
 
+```ocaml
+View.read_exn v [i;"x"] >>= fun x ->
 ```
 
-**View.rebase_exn**
-
-**View.merge_path_exn**
 ### Sync
 
 ```ocaml
-  Irmin.create store config Irmin_unix.task >>= fun t ->
+  Store.create config Irmin_unix.task >>= fun t ->
   let upstream = Irmin.remote_uri "https://github.com/mirage/irmin.git" in
-  Irmin.pull_exn (t "Sync with upstream store") upstream `Update >>= fun () ->
-  Irmin.read_exn (t "get the README") ["README.md"]
+  Store.pull_exn (t "Sync with upstream store") upstream `Update >>= fun () ->
+  Store.read_exn (t "get the README") ["README.md"]
 ```
 
 ### Custom merge
