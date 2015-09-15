@@ -101,9 +101,9 @@ Node2/AM/tuples/3 ---> tuple
 ```key_list``` will contain:
 
 ```
-[ [ "Node2"; "AM/tuples"; "1" ];
-  [ "Node2"; "AM/tuples"; "2" ];
-  [ "Node2"; "AM/tuples"; "3" ]; ]
+[ [ "Node2"; "AM"; "tuples"; "1" ];
+  [ "Node2"; "AM"; "tuples"; "2" ];
+  [ "Node2"; "AM"; "tuples"; "3" ]; ]
 
 ```
 
