@@ -1,3 +1,5 @@
+**Warning that page is out-of-date if you are using Irmin >= 0.10**
+
 ## API Version: 0.9
 
 This is a draft write-up on using the Irmin API. Please
