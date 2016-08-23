@@ -1,4 +1,4 @@
-**Warning that page is out-of-date if you are using Irmin >= 0.10**
+**Warning: that page is out-of-date if you are using Irmin >= 0.10**
 
 ## API Version: 0.9
 
