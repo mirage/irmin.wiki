@@ -1,3 +1,10 @@
+# Deprecated since 1.0
+
+Update: Irmin 1.0 does not expose a high-level REST interface. The following page is valid for Irmin 0.* series only.
+
+-----
+
+
 ## Irmin REST API
 
 The REST API follows the OCaml [API](http://mirage.github.io/irmin/Irmin.html#basics)
