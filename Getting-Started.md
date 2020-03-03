@@ -1,1 +1,1 @@
-See https://zshipko.github.io/irmin-tutorial
+See https://irmin.org/tutorial/
