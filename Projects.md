@@ -1,5 +1,9 @@
 ## Internship Projects
 
+### 2020
+
+- Garbage collection of a decentralized data store: Romain Liautaud, [(report)](https://github.com/liautaud/master-thesis).
+
 ### 2015
 
 - Encryption backends for Irmin: [Mounir Nasr Allah](http://mounirnasrallah.com/), [(project page)](https://github.com/mirage/mirage-www/wiki/Pioneer-Projects#encryption-layer-for-irmin), [(subject)](http://gazagnaire.org/pub/irmin-encryption.pdf).
