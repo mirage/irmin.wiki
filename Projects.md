@@ -1,4 +1,4 @@
-## Projects
+## Internship Projects
 
 ### 2015
 
